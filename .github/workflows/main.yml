@@ -1,0 +1,57 @@
+name: MediaGet APK Uretici
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodu Cikar
+        uses: actions/checkout@v4
+
+      - name: Python Kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Java Kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Flutter Kur
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.3'
+          channel: 'stable'
+
+      - name: Gereksinimleri ve Android SSL Yamasini Hazirla
+        run: |
+          pip install flet==0.24.1
+          echo "flet==0.24.1" > requirements.txt
+          echo "yt-dlp" >> requirements.txt
+          echo "certifi" >> requirements.txt
+          python -c '
+          with open("main.py", "r", encoding="utf-8") as f:
+              code = f.read()
+          ssl_fix = "import ssl\nssl._create_default_https_context = ssl._create_unverified_context\n"
+          with open("main.py", "w", encoding="utf-8") as f:
+              f.write(ssl_fix + code)
+          '
+
+      - name: APK Dosyasini Olustur (5-7 dk surer)
+        run: |
+          flet build apk --project "MediaGet" --description "Mobil Medya Indirici" --yes \
+            --android-permissions android.permission.INTERNET=True \
+            --android-permissions android.permission.WRITE_EXTERNAL_STORAGE=True \
+            --android-permissions android.permission.READ_EXTERNAL_STORAGE=True
+
+      - name: APK Dosyasini Indirmeye Hazirla
+        uses: actions/upload-artifact@v4
+        with:
+          name: MediaGet-Android-APK
+          path: build/apk/*.apk
