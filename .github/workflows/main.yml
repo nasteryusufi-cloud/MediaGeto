@@ -23,10 +23,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Flutter Kur (Flet 0.24.1 ile Tam Uyumlu Surum)
+      - name: Flutter Kur
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.22.3'
+          flutter-version: '3.24.3'
           channel: 'stable'
 
       - name: Gereksinimleri Hazirla
