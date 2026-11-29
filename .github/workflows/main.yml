@@ -29,26 +29,17 @@ jobs:
           flutter-version: '3.24.3'
           channel: 'stable'
 
-      - name: Gereksinimleri ve Android SSL Yamasini Hazirla
+      - name: Gereksinimleri Hazirla
         run: |
           pip install flet==0.24.1
           echo "flet==0.24.1" > requirements.txt
           echo "yt-dlp" >> requirements.txt
           echo "certifi" >> requirements.txt
-          python -c '
-          with open("main.py", "r", encoding="utf-8") as f:
-              code = f.read()
-          ssl_fix = "import ssl\nssl._create_default_https_context = ssl._create_unverified_context\n"
-          with open("main.py", "w", encoding="utf-8") as f:
-              f.write(ssl_fix + code)
-          '
+          python -c "import os; p='main.py'; c=open(p, encoding='utf-8').read() if os.path.exists(p) else ''; open(p, 'w', encoding='utf-8').write('import ssl\nssl._create_default_https_context = ssl._create_unverified_context\n' + c)"
 
-      - name: APK Dosyasini Olustur (5-7 dk surer)
+      - name: APK Dosyasini Olustur
         run: |
-          flet build apk --project "MediaGet" --description "Mobil Medya Indirici" --yes \
-            --android-permissions android.permission.INTERNET=True \
-            --android-permissions android.permission.WRITE_EXTERNAL_STORAGE=True \
-            --android-permissions android.permission.READ_EXTERNAL_STORAGE=True
+          flet build apk --project "MediaGet" --description "Mobil Medya Indirici" -v
 
       - name: APK Dosyasini Indirmeye Hazirla
         uses: actions/upload-artifact@v4
