@@ -23,23 +23,22 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Flutter Kur
+      - name: Flutter Kur (Flet 0.24.1 ile Tam Uyumlu Surum)
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.3'
+          flutter-version: '3.22.3'
           channel: 'stable'
 
       - name: Gereksinimleri Hazirla
         run: |
-          pip install flet==0.24.1
+          pip install flet==0.24.1 packaging
           echo "flet==0.24.1" > requirements.txt
           echo "yt-dlp" >> requirements.txt
           echo "certifi" >> requirements.txt
-          python -c "import os; p='main.py'; c=open(p, encoding='utf-8').read() if os.path.exists(p) else ''; open(p, 'w', encoding='utf-8').write('import ssl\nssl._create_default_https_context = ssl._create_unverified_context\n' + c)"
 
       - name: APK Dosyasini Olustur
         run: |
-          flet build apk --project "MediaGet" --description "Mobil Medya Indirici" -v
+          flet build apk --project "MediaGet" --description "Mobil Medya Indirici" --no-rich-output -v
 
       - name: APK Dosyasini Indirmeye Hazirla
         uses: actions/upload-artifact@v4
