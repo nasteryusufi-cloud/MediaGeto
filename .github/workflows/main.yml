@@ -38,20 +38,36 @@ jobs:
 
           git clone --branch 0.24.1 https://github.com/flet-dev/flet-build-template.git /tmp/flet-template
           python -c '
-          import glob, re, flet_cli.commands.build as b
+          import os, glob, re, flet
+          overrides = [
+              "  wakelock_plus: 1.3.0",
+              "  flutter_plugin_android_lifecycle: 2.0.22",
+              "  path_provider_android: 2.2.10",
+              "  shared_preferences: 2.3.3",
+              "  shared_preferences_android: 2.3.2",
+              "  url_launcher_android: 6.3.9",
+              "  file_picker: 8.3.2",
+          ]
           for f in glob.glob("/tmp/flet-template/**/pubspec.yaml", recursive=True):
               c = open(f, "r", encoding="utf-8").read()
-              c = re.sub(r"^\s*wakelock_plus:.*\n", "", c, flags=re.M)
-              pins = "dependency_overrides:\n  wakelock_plus: 1.3.0\n  flutter_plugin_android_lifecycle: 2.0.22\n  path_provider_android: 2.2.10\n  shared_preferences: 2.3.3\n  shared_preferences_android: 2.3.2\n  url_launcher_android: 6.3.9\n  file_picker: 8.3.2\n"
-              c = c.replace("dependency_overrides:", pins, 1)
+              for pkg in ["wakelock_plus", "flutter_plugin_android_lifecycle", "path_provider_android", "shared_preferences", "shared_preferences_android", "url_launcher_android", "file_picker"]:
+                  c = re.sub(rf"^[ \t]*{pkg}:.*\n", "", c, flags=re.M)
+              if "dependency_overrides:" in c:
+                  c = c.replace("dependency_overrides:", "dependency_overrides:\n" + "\n".join(overrides), 1)
+              else:
+                  c = c + "\ndependency_overrides:\n" + "\n".join(overrides) + "\n"
               open(f, "w", encoding="utf-8").write(c)
-          p = b.__file__
-          open(p, "w", encoding="utf-8").write(open(p, "r", encoding="utf-8").read().replace("gh:flet-dev/flet-build-template", "/tmp/flet-template"))
+
+          flet_dir = os.path.dirname(flet.__file__)
+          for py in glob.glob(os.path.join(flet_dir, "**", "*.py"), recursive=True):
+              txt = open(py, "r", encoding="utf-8").read()
+              if "gh:flet-dev/flet-build-template" in txt:
+                  open(py, "w", encoding="utf-8").write(txt.replace("gh:flet-dev/flet-build-template", "/tmp/flet-template"))
           '
           cd /tmp/flet-template
           git config user.email "build@mediaget.app"
           git config user.name "MediaGet"
-          git commit -am "Fix wakelock_plus version"
+          git commit -am "Pin working Android plugin versions"
 
       - name: APK Dosyasini Olustur
         run: |
