@@ -29,12 +29,29 @@ jobs:
           flutter-version: '3.24.3'
           channel: 'stable'
 
-      - name: Gereksinimleri Hazirla
+      - name: Gereksinimleri ve Paket Kilidini Hazirla
         run: |
           pip install flet==0.24.1 packaging
           echo "flet==0.24.1" > requirements.txt
           echo "yt-dlp" >> requirements.txt
           echo "certifi" >> requirements.txt
+
+          git clone --branch 0.24.1 https://github.com/flet-dev/flet-build-template.git /tmp/flet-template
+          python -c '
+          import glob, re, flet_cli.commands.build as b
+          for f in glob.glob("/tmp/flet-template/**/pubspec.yaml", recursive=True):
+              c = open(f, "r", encoding="utf-8").read()
+              c = re.sub(r"^\s*wakelock_plus:.*\n", "", c, flags=re.M)
+              pins = "dependency_overrides:\n  wakelock_plus: 1.3.0\n  flutter_plugin_android_lifecycle: 2.0.22\n  path_provider_android: 2.2.10\n  shared_preferences: 2.3.3\n  shared_preferences_android: 2.3.2\n  url_launcher_android: 6.3.9\n  file_picker: 8.3.2\n"
+              c = c.replace("dependency_overrides:", pins, 1)
+              open(f, "w", encoding="utf-8").write(c)
+          p = b.__file__
+          open(p, "w", encoding="utf-8").write(open(p, "r", encoding="utf-8").read().replace("gh:flet-dev/flet-build-template", "/tmp/flet-template"))
+          '
+          cd /tmp/flet-template
+          git config user.email "build@mediaget.app"
+          git config user.name "MediaGet"
+          git commit -am "Fix wakelock_plus version"
 
       - name: APK Dosyasini Olustur
         run: |
