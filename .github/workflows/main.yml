@@ -77,4 +77,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MediaGet-Android-APK
-          path: build/apk/*.ap
+          path: build/apk/*.apk
+          
